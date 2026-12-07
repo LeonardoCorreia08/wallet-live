@@ -1,6 +1,6 @@
 # Wallet Live — Carteira de Investimentos Fullstack em Rust
 
-Projeto desenvolvido como parte do Desafio de Projeto da DIO (Digital Innovation One) — Desenvolvendo uma Aplicação Fullstack para Carteira de Investimentos com Rust.
+Projeto desenvolvido como parte do Desafio de Projeto da DIO (Digital Innovation One). Desenvolvendo uma Aplicação Fullstack para Carteira de Investimentos com Rust.
 
 Aplicação Fullstack desenvolvida em **Rust** para gerenciamento de uma carteira de investimentos pessoal, conectando API REST, banco de dados PostgreSQL, autenticação segura e interface web renderizada no servidor.
 
