@@ -36,7 +36,7 @@ impl FromRequestParts<AppState> for AuthUser {
             }
         };
 
-        let jar = SignedCookieJar::from_request_parts(parts, state)
+        let jar: SignedCookieJar = SignedCookieJar::from_request_parts(parts, state)
             .await
             .map_err(|_| reject())?;
 

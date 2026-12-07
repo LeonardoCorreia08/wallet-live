@@ -101,5 +101,8 @@ INSTA_UPDATE=always cargo test
 - Como integrar consultas assíncronas e migrations no PostgreSQL usando SQLx;
 - Como renderizar interfaces dinâmicas com segurança de tipos usando templates Askama e validar regras de negócio com testes de snapshot (`insta`).
 
+# Dashboard
+![Dashboard Wallet Live](docs/dashboard.png)
+
 
 Projeto desenvolvido para o desafio da DIO

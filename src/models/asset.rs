@@ -2,6 +2,10 @@ use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use std::collections::BTreeMap;
 
+fn sanitize_zero(value: f64) -> f64 {
+    if value.abs() < 0.005 { 0.0 } else { value }
+}
+
 #[derive(Debug, Clone, FromRow, Serialize, Deserialize)]
 pub struct Asset {
     pub id: i32,
@@ -15,11 +19,11 @@ pub struct Asset {
 
 impl Asset {
     pub fn total_value(&self) -> f64 {
-        self.quantity * self.average_price
+        sanitize_zero(self.quantity * self.average_price)
     }
 
     pub fn formatted_price(&self) -> String {
-        format!("{:.2}", self.average_price)
+        format!("{:.2}", sanitize_zero(self.average_price))
     }
 
     pub fn formatted_total(&self) -> String {
@@ -44,8 +48,12 @@ impl AssetForm {
         if self.name.trim().is_empty() {
             return Err("O nome do ativo não pode estar vazio.".to_string());
         }
-        if self.quantity < 0.0 || self.average_price < 0.0 {
-            return Err("Quantidade e preço médio devem ser maiores ou iguais a zero.".to_string());
+        if !self.quantity.is_finite()
+            || !self.average_price.is_finite()
+            || self.quantity < 0.0
+            || self.average_price < 0.0
+        {
+            return Err("Quantidade e preço médio devem ser números válidos maiores ou iguais a zero.".to_string());
         }
         Ok(())
     }
@@ -60,11 +68,11 @@ pub struct CategorySummary {
 
 impl CategorySummary {
     pub fn formatted_total(&self) -> String {
-        format!("{:.2}", self.total_value)
+        format!("{:.2}", sanitize_zero(self.total_value))
     }
 
     pub fn formatted_percentage(&self) -> String {
-        format!("{:.1}", self.percentage)
+        format!("{:.1}", sanitize_zero(self.percentage))
     }
 }
 
@@ -94,27 +102,34 @@ impl PortfolioSummary {
                 };
                 CategorySummary {
                     category,
-                    total_value: (cat_total * 100.0).round() / 100.0,
-                    percentage: (percentage * 10.0).round() / 10.0,
+                    total_value: sanitize_zero((cat_total * 100.0).round() / 100.0),
+                    percentage: sanitize_zero((percentage * 10.0).round() / 10.0),
                 }
             })
             .collect();
 
         Self {
-            total_value: (total_value * 100.0).round() / 100.0,
+            total_value: sanitize_zero((total_value * 100.0).round() / 100.0),
             total_assets: assets.len(),
             categories,
         }
     }
 
     pub fn formatted_total(&self) -> String {
-        format!("{:.2}", self.total_value)
+        format!("{:.2}", sanitize_zero(self.total_value))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_portfolio_summary_empty_is_positive_zero() {
+        let summary = PortfolioSummary::from_assets(&[]);
+        assert_eq!(summary.formatted_total(), "0.00");
+        assert!(!summary.total_value.is_sign_negative());
+    }
 
     #[test]
     fn test_portfolio_summary_calculation() {
